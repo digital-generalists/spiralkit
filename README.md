@@ -193,10 +193,13 @@ The reference implementation links to a pre-compiled universal instance of the [
 
 Releases are tagged `vX.Y.Z`. A push or merge to `main` deploys and publishes nothing.
 
+Every pull request and every push to `main` ends in one check, `ci-ok`. It builds the framework (the `Development` and `Public Release` schemes) and the `SpiralKitReference` app for the iOS simulator, without signing. `ci-ok` is red when a step fails or a job is skipped by accident, and merging to `main` needs a pull request with a green `ci-ok`.
+
 ### Left out
 
 | Step | Why |
 |---|---|
+| Running tests | Not yet: the check builds; the tests come next. |
 | Package publishing | A release is a tag. |
 | Release framework scripts | They build distributable binaries, which the pipeline does not ship. |
 | CodeQL analysis | CodeQL does not read Objective-C. Xcode's analyzer is planned instead. |

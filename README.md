@@ -189,6 +189,19 @@ The [SpiralKit](http://digitalgeneralists.com/spiralkit) reference implementatio
 
 The reference implementation links to a pre-compiled universal instance of the [SpiralKit](http://digitalgeneralists.com/spiralkit) framework. This provided build of the framework linked to the reference implementation can be found at `[reference implementation source directory]/framework-releases`.
 
+## CI/CD
+
+Releases are tagged `vX.Y.Z`. A push or merge to `main` deploys and publishes nothing.
+
+### Left out
+
+| Step | Why |
+|---|---|
+| Package publishing | A release is a tag. |
+| Release framework scripts | They build distributable binaries, which the pipeline does not ship. |
+| CodeQL analysis | CodeQL does not read Objective-C. Xcode's analyzer is planned instead. |
+| Minimum coverage | There are too few tests for a useful number. |
+
 ## Acknowledgments
 
 The original implementation of [SpiralKit](http://digitalgeneralists.com/spiralkit) was influenced by [this post](http://www.effectiveui.com/blog/2011/12/02/how-to-build-a-simple-painting-app-for-ios/).  The final implementation is deeply spiked from the one provided in the article, but we want to give credit for the initial direction.

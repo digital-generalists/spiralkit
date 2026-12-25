@@ -35,6 +35,7 @@
 		4D9C4D7A1AFD56430001CFFC /* SpiralKit.h in Headers */ = {isa = PBXBuildFile; fileRef = 4D9C4D791AFD56430001CFFC /* SpiralKit.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		4D9C4D801AFD56430001CFFC /* SpiralKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D9C4D741AFD56430001CFFC /* SpiralKit.framework */; };
 		4D9C4D871AFD56430001CFFC /* SpiralKitTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 4D9C4D861AFD56430001CFFC /* SpiralKitTests.m */; };
+		CA0A1A000000000000000001 /* CanaryNewFileTests.m in Sources */ = {isa = PBXBuildFile; fileRef = CA0A1A000000000000000002 /* CanaryNewFileTests.m */; };
 		4D9C4DC61AFD56EF0001CFFC /* DGSKBezierCurveInterpolatedCacheDrawEngine.h in Headers */ = {isa = PBXBuildFile; fileRef = 4D9C4D931AFD56EF0001CFFC /* DGSKBezierCurveInterpolatedCacheDrawEngine.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		4D9C4DC71AFD56EF0001CFFC /* DGSKBezierCurveInterpolatedCacheDrawEngine.m in Sources */ = {isa = PBXBuildFile; fileRef = 4D9C4D941AFD56EF0001CFFC /* DGSKBezierCurveInterpolatedCacheDrawEngine.m */; };
 		4D9C4DC81AFD56EF0001CFFC /* DGSKBlendDrawEffectsEngineAbstract.h in Headers */ = {isa = PBXBuildFile; fileRef = 4D9C4D951AFD56EF0001CFFC /* DGSKBlendDrawEffectsEngineAbstract.h */; settings = {ATTRIBUTES = (Public, ); }; };
@@ -104,6 +105,7 @@
 		4D9C4D7F1AFD56430001CFFC /* SpiralKitTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SpiralKitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D9C4D851AFD56430001CFFC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		4D9C4D861AFD56430001CFFC /* SpiralKitTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SpiralKitTests.m; sourceTree = "<group>"; };
+		CA0A1A000000000000000002 /* CanaryNewFileTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CanaryNewFileTests.m; sourceTree = "<group>"; };
 		4D9C4D931AFD56EF0001CFFC /* DGSKBezierCurveInterpolatedCacheDrawEngine.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DGSKBezierCurveInterpolatedCacheDrawEngine.h; sourceTree = "<group>"; };
 		4D9C4D941AFD56EF0001CFFC /* DGSKBezierCurveInterpolatedCacheDrawEngine.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DGSKBezierCurveInterpolatedCacheDrawEngine.m; sourceTree = "<group>"; };
 		4D9C4D951AFD56EF0001CFFC /* DGSKBlendDrawEffectsEngineAbstract.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DGSKBlendDrawEffectsEngineAbstract.h; sourceTree = "<group>"; };
@@ -227,6 +229,7 @@
 			isa = PBXGroup;
 			children = (
 				4D9C4D861AFD56430001CFFC /* SpiralKitTests.m */,
+				CA0A1A000000000000000002 /* CanaryNewFileTests.m */,
 				4D9C4D841AFD56430001CFFC /* Supporting Files */,
 			);
 			path = SpiralKitTests;
@@ -554,6 +557,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				4D9C4D871AFD56430001CFFC /* SpiralKitTests.m in Sources */,
+				CA0A1A000000000000000001 /* CanaryNewFileTests.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -26,27 +26,83 @@ jobs:
           persist-credentials: false
       - name: Xcode version
         run: xcodebuild -version
-      - name: Build SpiralKit (Development)
+      # Testing a scheme builds it, so there is no separate build of these two.
+      - name: Test SpiralKit (Development)
+        id: test-framework
         uses: digital-generalists/ci-workflows/xcode-build@v1
         with:
           kind: project
           path: SpiralKit/SpiralKit.xcodeproj
           scheme: Development
+          action: test
+          destination: platform=iOS Simulator,name=iPhone 17,OS=27.2
+      - name: Test SpiralKitReference
+        id: test-reference
+        uses: digital-generalists/ci-workflows/xcode-build@v1
+        with:
+          kind: project
+          path: SpiralKitReference/SpiralKitReference.xcodeproj
+          scheme: SpiralKitReference
+          action: test
+          destination: platform=iOS Simulator,name=iPhone 17,OS=27.2
+      - if: ${{ !cancelled() }}
+        uses: digital-generalists/ci-workflows/test-count@v1
+        with:
+          format: xcresult
+          path: ${{ steps.test-framework.outputs.result-bundle }}
+          outcome: ${{ steps.test-framework.outcome }}
+          label: SpiralKit
+      - if: ${{ !cancelled() && steps.test-reference.outcome != 'skipped' }}
+        uses: digital-generalists/ci-workflows/test-count@v1
+        with:
+          format: xcresult
+          path: ${{ steps.test-reference.outputs.result-bundle }}
+          outcome: ${{ steps.test-reference.outcome }}
+          label: SpiralKitReference
+      - if: ${{ !cancelled() }}
+        uses: digital-generalists/ci-workflows/xcode-coverage@v1
+        with:
+          result-bundle: ${{ steps.test-framework.outputs.result-bundle }}
+          output: ${{ runner.temp }}/coverage/spiralkit.lcov
+      - if: ${{ !cancelled() && steps.test-reference.outcome != 'skipped' }}
+        uses: digital-generalists/ci-workflows/xcode-coverage@v1
+        with:
+          result-bundle: ${{ steps.test-reference.outputs.result-bundle }}
+          output: ${{ runner.temp }}/coverage/reference.lcov
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-xcode
+          path: ${{ runner.temp }}/coverage/
+          if-no-files-found: ignore
+          retention-days: 1
       - name: Build SpiralKit (Public Release)
         uses: digital-generalists/ci-workflows/xcode-build@v1
         with:
           kind: project
           path: SpiralKit/SpiralKit.xcodeproj
           scheme: Public Release
-      - name: Build SpiralKitReference
-        uses: digital-generalists/ci-workflows/xcode-build@v1
-        with:
-          kind: project
-          path: SpiralKitReference/SpiralKitReference.xcodeproj
-          scheme: SpiralKitReference
 
-  ci-ok:
+  # Shows the coverage and never fails the run. It runs no code of the change, so
+  # it alone may write a comment.
+  coverage:
     needs: [xcode]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: digital-generalists/ci-workflows/coverage@v1
+
+  # needs must name every other job in this workflow.
+  ci-ok:
+    needs: [xcode, coverage]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5

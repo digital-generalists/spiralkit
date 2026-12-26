@@ -193,17 +193,19 @@ The reference implementation links to a pre-compiled universal instance of the [
 
 Releases are tagged `vX.Y.Z`. A push or merge to `main` deploys and publishes nothing.
 
-Every pull request and every push to `main` ends in one check, `ci-ok`. It builds the framework (the `Development` and `Public Release` schemes) and the `SpiralKitReference` app for the iOS simulator, without signing. `ci-ok` is red when a step fails or a job is skipped by accident, and merging to `main` needs a pull request with a green `ci-ok`.
+Every pull request and every push to `main` ends in one check, `ci-ok`. It tests the framework (the `Development` scheme) and the `SpiralKitReference` app on an iOS simulator and builds the `Public Release` scheme, without signing. The run states how many tests ran in each of the two projects and shows their coverage in the run summary and, on a pull request, in a comment. `ci-ok` is red when a step fails or a job is skipped by accident, and merging to `main` needs a pull request with a green `ci-ok`.
+
+To add a test, add the file to the target `SpiralKitTests` or `SpiralKitReferenceTests` in Xcode: these projects list every file in the project file, so a file that is only copied into the folder does not run.
 
 ### Left out
 
 | Step | Why |
 |---|---|
-| Running tests | Not yet: the check builds; the tests come next. |
+| Tests that launch the app | The `SpiralKitReferenceTests` bundle runs without the app, because the app does not start on iOS 27 yet. |
 | Package publishing | A release is a tag. |
 | Release framework scripts | They build distributable binaries, which the pipeline does not ship. |
 | CodeQL analysis | CodeQL does not read Objective-C. Xcode's analyzer is planned instead. |
-| Minimum coverage | There are too few tests for a useful number. |
+| Minimum coverage | Coverage is reported without a required level: there are too few tests for a useful number. |
 
 ## Acknowledgments
 

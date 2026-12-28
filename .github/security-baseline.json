@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "created": "2026-12-28",
+  "findings": {
+    "compose": [],
+    "mobsfscan": [
+      "ios_detect_jailbreak_check|",
+      "ios_jailbreak_detect|",
+      "ios_mach_ports|",
+      "ios_piracy_check|"
+    ],
+    "shellcheck": [
+      "SC2086|SpiralKit/build_scripts/ios_build.sh|38f703724d554953",
+      "SC2086|SpiralKit/build_scripts/ios_build.sh|675565660c0d05b6",
+      "SC2086|SpiralKit/build_scripts/ios_build.sh|675565660c0d05b6",
+      "SC2086|SpiralKit/build_scripts/ios_build.sh|675565660c0d05b6",
+      "SC2086|SpiralKit/build_scripts/ios_build.sh|b7d25f9238919d88",
+      "SC2086|SpiralKit/build_scripts/ios_build.sh|c06e754337a369f0",
+      "SC2086|SpiralKit/build_scripts/ios_build.sh|c06e754337a369f0",
+      "SC2086|SpiralKit/build_scripts/ios_build.sh|c06e754337a369f0",
+      "SC2086|SpiralKit/build_scripts/ios_build.sh|d09e8c8d355f14e1",
+      "SC2086|SpiralKit/build_scripts/release_build_rollback.sh|3cf453df0f78d79c",
+      "SC2086|SpiralKit/build_scripts/release_build_rollback.sh|3cf453df0f78d79c",
+      "SC2086|SpiralKit/build_scripts/release_build_scheme.sh|20f8cbe636860999",
+      "SC2086|SpiralKit/build_scripts/release_build_scheme.sh|20f8cbe636860999",
+      "SC2086|SpiralKit/build_scripts/universal_build.sh|38f703724d554953",
+      "SC2086|SpiralKit/build_scripts/universal_build.sh|675565660c0d05b6",
+      "SC2086|SpiralKit/build_scripts/universal_build.sh|675565660c0d05b6",
+      "SC2086|SpiralKit/build_scripts/universal_build.sh|675565660c0d05b6",
+      "SC2086|SpiralKit/build_scripts/universal_build.sh|72c45657d0f67a10",
+      "SC2086|SpiralKit/build_scripts/universal_build.sh|72c45657d0f67a10",
+      "SC2086|SpiralKit/build_scripts/universal_build.sh|72c45657d0f67a10",
+      "SC2086|SpiralKit/build_scripts/universal_build.sh|b7d25f9238919d88",
+      "SC2086|SpiralKit/build_scripts/universal_build.sh|c45bd3016ee3c8f7",
+      "SC2086|SpiralKit/build_scripts/universal_build.sh|c45bd3016ee3c8f7",
+      "SC2086|SpiralKit/build_scripts/universal_build.sh|c45bd3016ee3c8f7",
+      "SC2086|SpiralKit/build_scripts/universal_build.sh|d09e8c8d355f14e1",
+      "SC2148|SpiralKit/build_scripts/ios_build.sh|334359b90efed75d",
+      "SC2148|SpiralKit/build_scripts/release_build_rollback.sh|334359b90efed75d",
+      "SC2148|SpiralKit/build_scripts/release_build_scheme.sh|334359b90efed75d",
+      "SC2148|SpiralKit/build_scripts/universal_build.sh|334359b90efed75d"
+    ],
+    "trivy": [],
+    "xcode-analyzer": [],
+    "zizmor": []
+  },
+  "codeql": []
+}

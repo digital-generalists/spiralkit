@@ -1,0 +1,131 @@
+name: security
+
+# Every scan of the default branch once a week, because what is known about
+# unchanged code and packages changes. It writes no comment and no issue, and it
+# is not part of the merge gate: ci.yml is.
+on:
+  schedule:
+    # Monday 05:57 UTC.
+    - cron: '57 5 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # As the first steps of the job xcode in ci.yml, with the same name and output.
+  xcode:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      security-xcode: ${{ steps.analysis.outputs.artifact-digest }}
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Xcode version
+        run: xcodebuild -version
+      - uses: digital-generalists/ci-workflows/xcode-analyze@v1
+        with:
+          kind: project
+          path: SpiralKit/SpiralKit.xcodeproj
+          scheme: Development
+          output: ${{ runner.temp }}/analysis
+      - if: ${{ !cancelled() }}
+        uses: digital-generalists/ci-workflows/xcode-analyze@v1
+        with:
+          kind: project
+          path: SpiralKitReference/SpiralKitReference.xcodeproj
+          scheme: SpiralKitReference
+          output: ${{ runner.temp }}/analysis
+      - id: analysis
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: security-xcode
+          path: ${{ runner.temp }}/analysis
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  # As in ci.yml, with the same names, inputs and CodeQL categories.
+  codeql:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          trap-caching: false
+          dependency-caching: false
+        env:
+          CODEQL_OVERLAY_DATABASE_MODE: none
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: /language:${{ matrix.language }}
+
+  # The verdict, as in ci.yml: the same steps, needs and rights. Outside a pull
+  # request it lists all findings, and is red for one that is neither in the
+  # baseline nor accepted.
+  security:
+    needs: [xcode, codeql]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      # Reads the analyzer's result of the job xcode.
+      actions: read
+      checks: read
+      pull-requests: read
+      # Without it GitHub refuses the list of CodeQL's analyses and alerts.
+      security-events: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Never fails for what it finds: the report judges it, so that the accept
+      # list applies. No settings file of the repository is read.
+      - id: review
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          warn-only: true
+          fail-on-severity: low
+          fail-on-scopes: runtime, development, unknown
+          license-check: false
+      - id: scan
+        if: ${{ !cancelled() }}
+        uses: digital-generalists/ci-workflows/security-scan@v1
+        with:
+          # Public repository: no Semgrep code rules.
+          code-rules: false
+          dependency-review: ${{ steps.review.outputs.vulnerable-changes }}
+          dependency-review-expected: true
+      - id: report
+        if: ${{ !cancelled() }}
+        uses: digital-generalists/ci-workflows/security-report@v1
+        with:
+          results: ${{ steps.scan.outputs.results }}
+          artifacts: security-xcode
+          needs: ${{ toJSON(needs) }}
+          codeql-languages: actions

@@ -197,6 +197,40 @@ Every pull request and every push to `main` ends in one check, `ci-ok`. It tests
 
 To add a test, add the file to the target `SpiralKitTests` or `SpiralKitReferenceTests` in Xcode: these projects list every file in the project file, so a file that is only copied into the folder does not run.
 
+### Security checks
+
+`ci-ok` also covers the job `security`, which reports on:
+
+- the Objective-C code of the framework, the reference app and both test targets, read by Xcode's static analyzer for the `Development` scheme of `SpiralKit.xcodeproj` and the `SpiralKitReference` scheme;
+- the workflow files, read by CodeQL;
+- the Objective-C files, checked for known unsafe patterns;
+- the packages, settings, shell scripts and workflows of the repository;
+- on a pull request, what GitHub's dependency review knows about the packages that the change adds.
+
+CodeQL does not read Objective-C; Xcode's analyzer does that part. The `Public Release` scheme compiles the same files as `Development`, so it is not analyzed again. The prebuilt frameworks under `SpiralKitReference/framework-releases/` are binaries, which no scanner reads.
+
+The analyzer's result comes from the job that builds the change, so a change to a build script or a project file has to be read with that in mind.
+
+Secrets are checked by GitGuardian on pull requests and on pushes, and GitHub's push protection refuses a push that holds a secret it recognises.
+
+| When | What it compares with |
+|---|---|
+| Pull request | The base branch: only what the change brings counts as new. The analyzer's findings, and CodeQL's before it has read `main`, are compared with the baseline. |
+| Push to `main` | The commit before the push, and the baseline for the analyzer and CodeQL. |
+| Mondays, and by hand (`security.yml`) | The baseline. All findings of `main` are listed. |
+
+The check turns red for a new finding of high, critical or unknown severity. For the analyzer, memory, null and security checks count as high, among them a null passed to, or returned by, something declared `nonnull`. Other findings are listed only. It is also red when a scan cannot run or be read, when an accepted finding has expired, and when GitGuardian does not report success. A push to `main` without a pull request is red until it has been scanned, see [a push without a pull request](https://github.com/digital-generalists/ci-workflows#a-push-without-a-pull-request).
+
+To accept a finding, add an entry to the list `accepted` in `.github/security-accept.json`. The report of a red run offers the line to paste:
+
+```json
+{"id": "<rule or advisory>", "path": "<file>", "package": "<package, if one>", "reason": "<why it is acceptable>", "expires": "YYYY-MM-DD"}
+```
+
+The reason and the date are required, and after the date the check is red again. The entry may be part of the pull request that brings the finding in. Dismissing an alert in GitHub's Security tab does not turn the check green.
+
+`.github/security-baseline.json` holds what was there when the scans came in. For CodeQL it holds alert numbers only. Those findings do not turn the check red; the summary of the weekly run lists them.
+
 ### Left out
 
 | Step | Why |
@@ -204,7 +238,7 @@ To add a test, add the file to the target `SpiralKitTests` or `SpiralKitReferenc
 | Tests that launch the app | The `SpiralKitReferenceTests` bundle runs without the app, because the app does not start on iOS 27 yet. |
 | Package publishing | A release is a tag. |
 | Release framework scripts | They build distributable binaries, which the pipeline does not ship. |
-| CodeQL analysis | CodeQL does not read Objective-C. Xcode's analyzer is planned instead. |
+| CodeQL for Objective-C | CodeQL does not read it. Xcode's analyzer does that part. |
 | Minimum coverage | Coverage is reported without a required level: there are too few tests for a useful number. |
 
 ## Acknowledgments

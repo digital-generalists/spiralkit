@@ -20,6 +20,20 @@
                ReferencedContainer = "container:SpiralKitReference.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "4D463A391AFF26CB0051EFF0"
+               BuildableName = "SpiralKitReferenceTests.xctest"
+               BlueprintName = "SpiralKitReferenceTests"
+               ReferencedContainer = "container:SpiralKitReference.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction

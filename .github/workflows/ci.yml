@@ -18,6 +18,10 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+    # The security job takes the analyzer's result only with this digest, which
+    # no other job can write.
+    outputs:
+      security-xcode: ${{ steps.analysis.outputs.artifact-digest }}
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
@@ -26,9 +30,36 @@ jobs:
           persist-credentials: false
       - name: Xcode version
         run: xcodebuild -version
+      # Xcode's analyzer comes first. Its result is uploaded before anything
+      # runs the tests of the change. The scheme Public Release compiles the same
+      # files as Development, so it is not analyzed again.
+      - uses: digital-generalists/ci-workflows/xcode-analyze@v1
+        with:
+          kind: project
+          path: SpiralKit/SpiralKit.xcodeproj
+          scheme: Development
+          output: ${{ runner.temp }}/analysis
+      - if: ${{ !cancelled() }}
+        uses: digital-generalists/ci-workflows/xcode-analyze@v1
+        with:
+          kind: project
+          path: SpiralKitReference/SpiralKitReference.xcodeproj
+          scheme: SpiralKitReference
+          output: ${{ runner.temp }}/analysis
+      - id: analysis
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: security-xcode
+          path: ${{ runner.temp }}/analysis
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
       # Testing a scheme builds it, so there is no separate build of these two.
+      # A failed analysis does not hide the tests.
       - name: Test SpiralKit (Development)
         id: test-framework
+        if: ${{ !cancelled() }}
         uses: digital-generalists/ci-workflows/xcode-build@v1
         with:
           kind: project
@@ -38,6 +69,7 @@ jobs:
           destination: platform=iOS Simulator,name=iPhone 17,OS=27.2
       - name: Test SpiralKitReference
         id: test-reference
+        if: ${{ !cancelled() }}
         uses: digital-generalists/ci-workflows/xcode-build@v1
         with:
           kind: project
@@ -77,6 +109,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 1
       - name: Build SpiralKit (Public Release)
+        if: ${{ !cancelled() }}
         uses: digital-generalists/ci-workflows/xcode-build@v1
         with:
           kind: project
@@ -100,9 +133,106 @@ jobs:
           persist-credentials: false
       - uses: digital-generalists/ci-workflows/coverage@v1
 
+  # CodeQL reads the workflows in a job that judges nothing. It does not read
+  # Objective-C: Xcode's analyzer does that part, in the job xcode. No cache is
+  # restored or saved: a change could leave something there for the verdict.
+  codeql:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          trap-caching: false
+          dependency-caching: false
+        env:
+          CODEQL_OVERLAY_DATABASE_MODE: none
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: /language:${{ matrix.language }}
+
+  # The security verdict, made where no code of the change runs: the scan of the
+  # change and of what it is compared with, what Xcode's analyzer, CodeQL and
+  # dependency review found, and GitGuardian's result for secrets. Only the
+  # analyzer's result comes from another job, because analyzing means building.
+  # This job has no right to write, runs no command of this repository and
+  # restores no cache; nothing may be added to it that does.
+  security:
+    needs: [xcode, codeql]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      # Reads the analyzer's result of the job xcode.
+      actions: read
+      checks: read
+      pull-requests: read
+      # Without it GitHub refuses the list of CodeQL's analyses and alerts.
+      security-events: read
+    outputs:
+      security-comment: ${{ steps.report.outputs.comment-digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Never fails for what it finds: the report judges it, so that the accept
+      # list applies. No settings file of the repository is read.
+      - id: review
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          warn-only: true
+          fail-on-severity: low
+          fail-on-scopes: runtime, development, unknown
+          license-check: false
+      - id: scan
+        if: ${{ !cancelled() }}
+        uses: digital-generalists/ci-workflows/security-scan@v1
+        with:
+          # Public repository: no Semgrep code rules.
+          code-rules: false
+          dependency-review: ${{ steps.review.outputs.vulnerable-changes }}
+          dependency-review-expected: true
+      - id: report
+        if: ${{ !cancelled() }}
+        uses: digital-generalists/ci-workflows/security-report@v1
+        with:
+          results: ${{ steps.scan.outputs.results }}
+          artifacts: security-xcode
+          needs: ${{ toJSON(needs) }}
+          codeql-languages: actions
+
+  # Writes the report as the pull request comment. It reads no file of the
+  # change, and a comment that cannot be written does not make it fail.
+  security-comment:
+    needs: [security]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      pull-requests: write
+    steps:
+      - uses: digital-generalists/ci-workflows/security-comment@v1
+        with:
+          needs: ${{ toJSON(needs) }}
+
   # needs must name every other job in this workflow.
   ci-ok:
-    needs: [xcode, coverage]
+    needs: [xcode, coverage, codeql, security, security-comment]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5

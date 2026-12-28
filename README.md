@@ -214,3 +214,5 @@ The original implementation of [SpiralKit](http://digitalgeneralists.com/spiralk
 The Douglas-Peucker algorithm implementation methods in this framework are based on work from https://github.com/andreac/lineSmooth.
 
 *Copyright © 2015 - 2023 [Digital Generalists, LLC.](http://digitalgeneralists.com)*
+
+Canary: a documentation-only change.

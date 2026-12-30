@@ -231,6 +231,12 @@ The reason and the date are required, and after the date the check is red again.
 
 `.github/security-baseline.json` holds what was there when the scans came in. For CodeQL it holds alert numbers only. Those findings do not turn the check red; the summary of the weekly run lists them.
 
+### Dependency updates
+
+Dependabot checks the GitHub Actions that the workflows use once a week and opens a pull request for each one with a newer release, at most three at a time. It proposes a release only when it is at least 7 days old. Nothing merges by itself: updates of Actions always wait, so the owner merges each one. There are no other packages to update.
+
+A security fix for an Action waits in the same way: until the next weekly run, and at least 7 days after its release. Whoever reads of a dangerous one updates its pin by hand.
+
 ### Left out
 
 | Step | Why |

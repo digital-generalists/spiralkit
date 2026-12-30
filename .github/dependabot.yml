@@ -1,0 +1,12 @@
+# Keeps the pinned GitHub Actions current. No update here merges itself: the
+# owner merges each one. A security fix for an Action waits like any other
+# update, until the next weekly run and at least 7 days after its release.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
